@@ -1,0 +1,65 @@
+
+
+def parse_input() -> list:
+    with open('input.txt') as file:
+        data = []
+        for r in file:
+            data.append([e for e in r if e != '\n'])
+        return data
+
+
+def solve(data: list) -> None:
+    total_squares = 0
+    rows = len(data)
+
+    for r in range(rows):
+        cols = len(data[r])
+        for c in range(cols):
+            if data[r][c] == '#':
+                max_side = rows - r
+                for i in range(c + 1, min(cols, c + max_side)):
+                    if data[r][i] == '#':
+                        side = i - c
+                        if data[r + side][c] == '#' and data[r + side][i] == '#':
+                            total_squares += 1
+    print(total_squares)
+
+
+def solve_two(data: list) -> None:
+    points = {
+        (r, c)
+        for r, row in enumerate(data)
+        for c, val in enumerate(row)
+        if val == '#'
+    }
+
+    point_list = list(points)
+    total_squares = 0
+
+    for i in range(len(point_list)):
+        r1, c1 = point_list[i]
+        for j in range(len(point_list)):
+            if i == j:
+                continue
+            r2, c2 = point_list[j]
+
+            dr = r2 - r1
+            dc = c2 - c1
+            c_corner = (r1 - dc, c1 + dr)
+            d_corner = (r2 - dc, c2 + dr)
+
+            if c_corner in points and d_corner in points:
+                total_squares += 1
+    print(total_squares // 4)
+
+def main():
+    data = parse_input()
+    # part 1
+    solve(data)
+    # part 2
+    solve_two(data)
+
+
+if __name__ == "__main__":
+    main()
+
